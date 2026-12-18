@@ -1,3 +1,15 @@
+- name: Vérifier que la distribution est supportée
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution in ['Debian', 'Ubuntu']
+    fail_msg: "Ce rôle Docker supporte uniquement Debian et Ubuntu."
+
+- name: Définir les informations du dépôt Docker
+  ansible.builtin.set_fact:
+    docker_repo_url: "https://download.docker.com/linux/{{ ansible_distribution | lower }}"
+    docker_gpg_url: "https://download.docker.com/linux/{{ ansible_distribution | lower }}/gpg"
+    docker_repo_suite: "{{ ansible_distribution_release }}"
+
 - name: Installer les paquets prérequis
   ansible.builtin.apt:
     name:
@@ -15,24 +27,24 @@
 
 - name: Télécharger la clé du dépôt Docker
   ansible.builtin.get_url:
-    url: https://download.docker.com/linux/debian/gpg
+    url: "{{ docker_gpg_url }}"
     dest: /etc/apt/keyrings/docker.asc
     mode: "0644"
 
 - name: Ajouter le dépôt Docker
   ansible.builtin.deb822_repository:
     name: docker
-    types: deb
-    uris: https://download.docker.com/linux/debian
-    suites: trixie
+    types:
+      - deb
+    uris: "{{ docker_repo_url }}"
+    suites:
+      - "{{ docker_repo_suite }}"
     components:
       - stable
-    architectures:
-      - amd64
     signed_by: /etc/apt/keyrings/docker.asc
     state: present
 
-- name: Mettre à jour le cache APT après ajout du dépôt Docker
+- name: Mettre à jour le cache APT
   ansible.builtin.apt:
     update_cache: true
 

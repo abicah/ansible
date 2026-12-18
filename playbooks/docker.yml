@@ -1,5 +1,5 @@
 - name: Installer Docker
-  hosts: localhost
+  hosts: all
   become: true
 
   roles:
