@@ -1,0 +1,40 @@
+---
+- name: Vérifier que le système est Ubuntu
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Ubuntu"
+
+- name: Déterminer l'architecture
+  ansible.builtin.assert:
+    that:
+      - ansible_architecture in kind_arch_map
+
+- name: Définir l'architecture kind
+  ansible.builtin.set_fact:
+    kind_arch: "{{ kind_arch_map[ansible_architecture] }}"
+
+- name: Télécharger kind
+  ansible.builtin.get_url:
+    url: "https://github.com/kubernetes-sigs/kind/releases/download/{{ kind_version }}/kind-linux-{{ kind_arch }}"
+    dest: "/tmp/kind-linux-{{ kind_arch }}"
+    mode: "0644"
+  check_mode: false
+
+- name: Installer kind
+  ansible.builtin.copy:
+    src: "/tmp/kind-linux-{{ kind_arch }}"
+    dest: "{{ kind_install_dir }}/kind"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Vérifier kind
+  ansible.builtin.command:
+    cmd: "{{ kind_install_dir }}/kind version"
+  register: kind_result
+  changed_when: false
+
+- name: Afficher la version
+  ansible.builtin.debug:
+    var: kind_result.stdout

@@ -1,0 +1,7 @@
+---
+- name: Installer kind sur Ubuntu
+  hosts: ubuntu
+  become: true
+
+  roles:
+    - kind
