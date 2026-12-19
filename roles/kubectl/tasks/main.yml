@@ -1,0 +1,41 @@
+---
+- name: Vérifier que le système est Ubuntu
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Ubuntu"
+
+- name: Vérifier l'architecture
+  ansible.builtin.assert:
+    that:
+      - ansible_architecture in kubectl_arch_map
+
+- name: Déterminer l'architecture kubectl
+  ansible.builtin.set_fact:
+    kubectl_arch: "{{ kubectl_arch_map[ansible_architecture] }}"
+
+- name: Télécharger kubectl
+  ansible.builtin.get_url:
+    url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/{{ kubectl_arch }}/kubectl"
+    dest: "/tmp/kubectl"
+    mode: "0755"
+    checksum: "sha256:https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/{{ kubectl_arch }}/kubectl.sha256"
+  check_mode: false
+
+- name: Installer kubectl
+  ansible.builtin.copy:
+    src: "/tmp/kubectl"
+    dest: "{{ kubectl_install_dir }}/kubectl"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Vérifier kubectl
+  ansible.builtin.command:
+    cmd: "{{ kubectl_install_dir }}/kubectl version --client"
+  register: kubectl_result
+  changed_when: false
+
+- name: Afficher la version de kubectl
+  ansible.builtin.debug:
+    var: kubectl_result.stdout

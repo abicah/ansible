@@ -1,0 +1,7 @@
+---
+- name: Installer kubectl sur Ubuntu
+  hosts: ubuntu
+  become: true
+
+  roles:
+    - kubectl

@@ -1,0 +1,7 @@
+---
+kubectl_version: "v1.35.0"
+kubectl_install_dir: "/usr/local/bin"
+
+kubectl_arch_map:
+  x86_64: "amd64"
+  aarch64: "arm64"
