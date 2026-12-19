@@ -1,0 +1,24 @@
+---
+- name: Créer le fichier de configuration kind
+  ansible.builtin.copy:
+    dest: /tmp/kind-cluster.yml
+    mode: "0644"
+    content: |
+      kind: Cluster
+      apiVersion: kind.x-k8s.io/v1alpha4
+      nodes:
+      {% for node in kind_cluster_nodes %}
+        - role: {{ node.role }}
+      {% endfor %}
+
+- name: Vérifier les clusters kind existants
+  ansible.builtin.command:
+    cmd: kind get clusters
+  register: kind_clusters
+  changed_when: false
+  check_mode: false
+
+- name: Créer le cluster Kubernetes s'il n'existe pas
+  ansible.builtin.command:
+    cmd: "kind create cluster --name {{ kind_cluster_name }} --config /tmp/kind-cluster.yml"
+  when: kind_cluster_name not in kind_clusters.stdout_lines

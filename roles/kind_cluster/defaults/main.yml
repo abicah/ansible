@@ -1,0 +1,7 @@
+---
+kind_cluster_name: "lab"
+
+kind_cluster_nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker

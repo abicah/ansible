@@ -1,0 +1,7 @@
+---
+- name: Créer un cluster Kubernetes avec kind
+  hosts: ubuntu
+  become: false
+
+  roles:
+    - kind_cluster
